@@ -1,0 +1,64 @@
+@{
+    var userName = Context.Session.GetString(SessionKeys.UserName);
+    var userSurname = Context.Session.GetString(SessionKeys.UserSurname);
+    var userId = Context.Session.GetString(SessionKeys.UserId);
+    var initials = $"{userName?.FirstOrDefault()}{userSurname?.FirstOrDefault()}";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | DB Pulse</title>
+    <link rel="icon" href="~/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <partial name="_PageAssets" model="@("css")" />
+</head>
+<body class="app-body">
+    <header class="app-header">
+        <div class="container-xxl app-header__inner">
+            <a class="brand" asp-controller="ObjectAnalysis" asp-action="Index">
+                <span class="brand__mark">
+                    <svg viewBox="0 0 32 32" aria-hidden="true"><polyline points="2,17 9,17 12,9 16,25 20,5 23,17 30,17" /></svg>
+                </span>
+                <span class="brand__name">DB <strong>Pulse</strong></span>
+            </a>
+
+            <nav class="app-nav">
+                <a class="app-nav__link @(currentController == "ObjectAnalysis" ? "is-active" : "")"
+                   asp-controller="ObjectAnalysis" asp-action="Index">Obje Analizi</a>
+            </nav>
+
+            <div class="user-chip">
+                <span class="user-chip__avatar">@initials</span>
+                <span class="user-chip__info">
+                    <span class="user-chip__name">@userName @userSurname</span>
+                    <span class="user-chip__id">Sicil: @userId</span>
+                </span>
+                <a class="user-chip__logout" asp-controller="Login" asp-action="Logout" title="Çıkış yap">Çıkış</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <div class="container-xxl">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <div class="container-xxl">© @DateTime.Now.Year DB Pulse · Oracle Veritabanı Analiz Platformu</div>
+    </footer>
+
+    <div id="toastHost" class="toast-host" aria-live="polite"></div>
+    <partial name="_PulseLoader" />
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <partial name="_PageAssets" model="@("js")" />
+</body>
+</html>

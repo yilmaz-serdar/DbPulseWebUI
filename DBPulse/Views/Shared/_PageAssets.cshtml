@@ -1,0 +1,24 @@
+@*
+    Açılan sayfanın css/js dosyalarını wwwroot/page/{Controller}/{Action}.css|js yolundan yükler.
+    Model: "css" veya "js"
+*@
+@model string
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var relativePath = $"page/{controller}/{action}.{Model}";
+    var exists = controller != null && action != null &&
+                 Env.WebRootFileProvider.GetFileInfo(relativePath).Exists;
+}
+@if (exists)
+{
+    if (Model == "css")
+    {
+        <link rel="stylesheet" href="~/@relativePath" asp-append-version="true" />
+    }
+    else
+    {
+        <script src="~/@relativePath" asp-append-version="true"></script>
+    }
+}

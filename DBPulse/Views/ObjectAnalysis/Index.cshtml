@@ -1,0 +1,133 @@
+@model ObjectAnalysisViewModel
+@{
+    ViewData["Title"] = "Obje Analizi";
+}
+
+<div class="page-head">
+    <div>
+        <span class="page-head__eyebrow">Oracle · v$sql Analizi</span>
+        <h1 class="page-head__title">Obje Analizi</h1>
+        <p class="page-head__desc">Bir objenin seçtiğiniz tarih aralığında 20 dakikalık periyotlarla ne kadar kullanıldığını inceleyin.</p>
+    </div>
+    <div class="live-badge"><span class="live-badge__dot"></span>20 dk periyot</div>
+</div>
+
+<section class="card-panel filter-panel">
+    <div class="panel-title">
+        <span class="panel-title__icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5" /><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" /></svg>
+        </span>
+        <div>
+            <h2>Analiz Kriterleri</h2>
+            <p>Veritabanı, şema ve obje seçip tarih aralığını belirleyin (en fazla 7 gün).</p>
+        </div>
+    </div>
+
+    <form id="analysisForm" class="row g-3 align-items-end" novalidate>
+        <div class="col-12 col-md-6 col-xl-2">
+            <label for="databaseSelect" class="form-label">Database</label>
+            <select id="databaseSelect" class="form-select">
+                <option value="">Seçiniz</option>
+                @foreach (var db in Model.Databases)
+                {
+                    <option value="@db.Key" data-name="@db.Value">@db.Value</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 col-md-6 col-xl-2">
+            <label for="schemaSelect" class="form-label">Schema</label>
+            <select id="schemaSelect" class="form-select" disabled>
+                <option value="">Önce database seçiniz</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-6 col-xl-2">
+            <label for="objectSelect" class="form-label">Object</label>
+            <select id="objectSelect" class="form-select" disabled>
+                <option value="">Önce şema seçiniz</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+            <label for="startDate" class="form-label">Başlangıç Tarihi</label>
+            <input type="date" id="startDate" class="form-control" value="@Model.StartDate" />
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+            <label for="endDate" class="form-label">Bitiş Tarihi</label>
+            <input type="date" id="endDate" class="form-control" value="@Model.EndDate" />
+        </div>
+        <div class="col-12 col-xl-2 d-grid">
+            <button type="submit" id="analyzeButton" class="btn btn-brand">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="2,13 7,13 10,6 14,19 17,10 19,13 22,13" /></svg>
+                Analiz Et
+            </button>
+        </div>
+    </form>
+
+    <div id="filterAlert" class="filter-alert" role="alert" hidden></div>
+</section>
+
+<section id="resultPanel" class="card-panel result-panel" hidden>
+    <div class="result-head">
+        <div>
+            <h2 class="result-head__title">Kullanım Analizi</h2>
+            <div id="resultContext" class="result-context"></div>
+        </div>
+
+        <div class="type-switch" role="tablist" aria-label="İşlem tipi">
+            <button type="button" class="type-switch__btn is-active" data-type="ALL">ALL</button>
+            <button type="button" class="type-switch__btn" data-type="SELECT">SELECT</button>
+            <button type="button" class="type-switch__btn" data-type="INSERT">INSERT</button>
+            <button type="button" class="type-switch__btn" data-type="UPDATE">UPDATE</button>
+            <button type="button" class="type-switch__btn" data-type="DELETE">DELETE</button>
+        </div>
+    </div>
+
+    <div class="chart-wrap">
+        <canvas id="usageChart" aria-label="Zamana göre işlem adedi grafiği" role="img"></canvas>
+    </div>
+
+    <div class="summary">
+        <h3 class="summary__title">Özet <span>(ALL baz alınarak)</span></h3>
+        <div class="summary-grid">
+            <div class="stat-tile">
+                <span class="stat-tile__label">Toplam İşlem</span>
+                <span class="stat-tile__value" id="sumTotal">-</span>
+                <span class="stat-tile__hint" id="sumTotalHint"></span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-tile__label">Günlük Ortalama</span>
+                <span class="stat-tile__value" id="sumDailyAvg">-</span>
+                <span class="stat-tile__hint">işlem / gün</span>
+            </div>
+            <div class="stat-tile stat-tile--peak">
+                <span class="stat-tile__label">En Yoğun Saat (ort.)</span>
+                <span class="stat-tile__value" id="sumPeakHour">-</span>
+                <span class="stat-tile__hint" id="sumPeakHourHint"></span>
+            </div>
+            <div class="stat-tile stat-tile--calm">
+                <span class="stat-tile__label">En Sakin Saat (ort.)</span>
+                <span class="stat-tile__value" id="sumLowHour">-</span>
+                <span class="stat-tile__hint" id="sumLowHourHint"></span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-tile__label">En Yoğun Gün</span>
+                <span class="stat-tile__value" id="sumPeakDay">-</span>
+                <span class="stat-tile__hint" id="sumPeakDayHint"></span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-tile__label">Anlık Zirve (20 dk)</span>
+                <span class="stat-tile__value" id="sumPeakSlot">-</span>
+                <span class="stat-tile__hint" id="sumPeakSlotHint"></span>
+            </div>
+        </div>
+
+        <div class="breakdown">
+            <span class="breakdown__label">İşlem tipi kırılımı</span>
+            <div class="breakdown__bar" id="breakdownBar"></div>
+            <div class="breakdown__legend" id="breakdownLegend"></div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.js"></script>
+}

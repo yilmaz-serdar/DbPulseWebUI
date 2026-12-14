@@ -1,0 +1,91 @@
+/* Login/Index sayfasına özel stiller */
+.login-shell { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; }
+
+/* ---------- Sol tanıtım alanı ---------- */
+.login-hero {
+    position: relative; overflow: hidden; color: #fff;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(255, 255, 255, .14), transparent 45%),
+        linear-gradient(140deg, #E5000A 0%, #C40004 55%, #8E0003 100%);
+    display: flex; align-items: center; padding: 4rem 4.5rem;
+}
+.login-hero::after {
+    /* ince grid deseni: monitör / analiz hissi */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px);
+    background-size: 36px 36px;
+}
+.login-hero__ecg {
+    position: absolute; left: 0; right: 0; bottom: 3%; width: 100%; height: 140px; opacity: .25;
+}
+.login-hero__ecg polyline {
+    fill: none; stroke: #fff; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round;
+    stroke-dasharray: 1600; stroke-dashoffset: 1600; animation: hero-ecg 4s linear infinite;
+}
+@keyframes hero-ecg {
+    0% { stroke-dashoffset: 1600; }
+    70% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+.login-hero__content { position: relative; z-index: 1; max-width: 520px; }
+.login-brand { display: flex; align-items: center; gap: .7rem; margin-bottom: 3rem; }
+.login-brand__mark {
+    width: 46px; height: 46px; border-radius: 12px; background: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.login-brand__mark svg { width: 30px; height: 30px; fill: none; stroke: var(--brand-red); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.login-brand__name { font-size: 1.6rem; letter-spacing: -.01em; }
+
+.login-hero__title { font-size: 2.6rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; margin-bottom: 1rem; }
+.login-hero__desc { font-size: 1.05rem; opacity: .9; margin-bottom: 1.75rem; }
+.login-hero__features { list-style: none; padding: 0; margin: 0 0 2.5rem; display: grid; gap: .65rem; }
+.login-hero__features li { display: flex; align-items: center; gap: .65rem; font-weight: 500; }
+.feature-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .2); }
+
+.login-hero__stats { display: flex; gap: 2.25rem; }
+.login-hero__stats div { display: flex; flex-direction: column; }
+.login-hero__stats strong { font-size: 1.35rem; }
+.login-hero__stats span { font-size: .8rem; opacity: .8; }
+
+/* ---------- Sağ form alanı ---------- */
+.login-panel { display: flex; align-items: center; justify-content: center; padding: 3rem 1.5rem; background: var(--canvas); }
+.login-card {
+    width: 100%; max-width: 420px; background: var(--surface); border-radius: 20px;
+    padding: 2.5rem 2.25rem 2rem; box-shadow: var(--shadow-md); border: 1px solid var(--line);
+}
+.login-card__head h2 { font-size: 1.6rem; font-weight: 700; margin-bottom: .35rem; }
+.login-card__head p { color: var(--ink-500); font-size: .92rem; margin-bottom: 1.75rem; }
+
+.password-field { position: relative; }
+.password-field .form-control { padding-right: 5rem; }
+.password-field__toggle {
+    position: absolute; top: 50%; right: .5rem; transform: translateY(-50%);
+    border: 0; background: transparent; color: var(--ink-500); font-size: .8rem; font-weight: 600;
+    padding: .3rem .5rem; border-radius: 6px;
+}
+.password-field__toggle:hover { color: var(--brand-red); background: var(--brand-red-soft); }
+
+.login-message {
+    margin-top: 1rem; padding: .7rem .9rem; border-radius: var(--radius-md);
+    background: var(--brand-red-soft); color: var(--brand-red-dark); font-size: .88rem; font-weight: 500;
+    border: 1px solid rgba(220, 0, 5, .2);
+}
+
+.login-card__links {
+    display: flex; align-items: center; justify-content: center; gap: .8rem;
+    margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .88rem;
+}
+.login-card__links a { color: var(--ink-700); text-decoration: none; font-weight: 600; }
+.login-card__links a:hover { color: var(--brand-red); }
+.dot-sep { width: 4px; height: 4px; border-radius: 50%; background: var(--ink-300); }
+
+@media (max-width: 991.98px) {
+    .login-shell { grid-template-columns: 1fr; }
+    .login-hero { padding: 2.5rem 1.75rem; }
+    .login-hero__title { font-size: 2rem; }
+    .login-hero__stats, .login-hero__ecg { display: none; }
+    .login-brand { margin-bottom: 1.5rem; }
+}

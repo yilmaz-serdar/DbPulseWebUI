@@ -1,0 +1,78 @@
+@{
+    ViewData["Title"] = "Giriş";
+    Layout = "_AuthLayout";
+}
+
+<div class="login-shell">
+    <section class="login-hero">
+        <svg class="login-hero__ecg" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+            <polyline points="0,110 180,110 220,110 245,60 275,170 305,20 335,150 360,110 560,110 600,110 625,80 650,135 675,110 840,110 880,110 905,60 935,170 965,20 995,150 1020,110 1200,110" />
+        </svg>
+
+        <div class="login-hero__content">
+            <div class="login-brand">
+                <span class="login-brand__mark">
+                    <svg viewBox="0 0 32 32" aria-hidden="true"><polyline points="2,17 9,17 12,9 16,25 20,5 23,17 30,17" /></svg>
+                </span>
+                <span class="login-brand__name">DB <strong>Pulse</strong></span>
+            </div>
+
+            <h1 class="login-hero__title">Veritabanlarınızın<br />nabzını tutun.</h1>
+            <p class="login-hero__desc">
+                Oracle veritabanlarındaki sorguları 20 dakikalık periyotlarla izleyin;
+                obje ve şema kullanımını SELECT, INSERT, UPDATE, DELETE kırılımında analiz edin.
+            </p>
+
+            <ul class="login-hero__features">
+                <li><span class="feature-dot"></span>Obje bazlı kullanım yoğunluğu</li>
+                <li><span class="feature-dot"></span>İşlem tipi kırılımı ve zaman analizi</li>
+                <li><span class="feature-dot"></span>Şema kullanım istatistikleri</li>
+            </ul>
+
+            <div class="login-hero__stats">
+                <div><strong>20 dk</strong><span>Örnekleme periyodu</span></div>
+                <div><strong>v$sql</strong><span>Veri kaynağı</span></div>
+                <div><strong>7 gün</strong><span>Analiz penceresi</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="login-panel">
+        <div class="login-card">
+            <div class="login-card__head">
+                <h2>Giriş Yap</h2>
+                <p>Devam etmek için sicil numaranız ve şifrenizle giriş yapın.</p>
+            </div>
+
+            <form id="loginForm" novalidate autocomplete="off">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label for="userId" class="form-label">Sicil</label>
+                    <input type="text" class="form-control" id="userId" name="UserId"
+                           placeholder="Sicil numaranızı girin" maxlength="20" autofocus />
+                </div>
+
+                <div class="mb-2">
+                    <label for="userPassword" class="form-label">Şifre</label>
+                    <div class="password-field">
+                        <input type="password" class="form-control" id="userPassword" name="UserPassword"
+                               placeholder="Şifrenizi girin" maxlength="50" />
+                        <button type="button" class="password-field__toggle" id="togglePassword"
+                                aria-label="Şifreyi göster">Göster</button>
+                    </div>
+                </div>
+
+                <div id="loginMessage" class="login-message" role="alert" hidden></div>
+
+                <button type="submit" id="loginButton" class="btn btn-brand w-100 mt-3">Giriş Yap</button>
+            </form>
+
+            <div class="login-card__links">
+                <a href="/" id="faqLink">Sıkça Sorulan Sorular</a>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <a href="mailto:xxx@firma.com?subject=DB%20Pulse%20-%20Destek">İletişim</a>
+            </div>
+        </div>
+    </section>
+</div>
