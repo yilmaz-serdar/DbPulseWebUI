@@ -1,0 +1,29 @@
+/* SchemaAnalysis/Index sayfasına özel stiller
+   (filtre/sonuç paneli, grafik ve özet kartları site.css içindeki ortak bölümdedir) */
+.result-context .crumb--schema { background: var(--brand-red-soft); border-color: rgba(220, 0, 5, .2); color: var(--brand-red-dark); }
+
+.dml-badge {
+    display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .95rem; border-radius: 10px;
+    background: var(--brand-red); color: #fff; font-size: .8rem; font-weight: 700; letter-spacing: .04em;
+    box-shadow: 0 4px 10px rgba(220, 0, 5, .25);
+}
+.dml-badge::before { content: "DML"; opacity: .75; font-weight: 600; }
+
+/* ---------- Gün bazında dağılım ---------- */
+.day-compare { margin-top: 1.25rem; }
+.day-compare__label { display: block; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-500); margin-bottom: .6rem; }
+.day-compare__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.day-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) 120px 90px; align-items: center; gap: .9rem; font-size: .87rem; }
+.day-row__date { display: flex; align-items: center; gap: .5rem; font-weight: 600; color: var(--ink-700); }
+.day-row__date i { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.day-row__track { height: 10px; border-radius: 999px; background: var(--canvas); overflow: hidden; }
+.day-row__fill { display: block; height: 100%; border-radius: 999px; transition: width .4s ease; }
+.day-row__total { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.day-row__delta { text-align: right; font-size: .8rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-500); }
+.day-row__delta--up { color: var(--brand-red); }
+.day-row__delta--down { color: var(--success); }
+
+@media (max-width: 767.98px) {
+    .day-row { grid-template-columns: 96px minmax(0, 1fr) 90px; }
+    .day-row__delta { display: none; }
+}

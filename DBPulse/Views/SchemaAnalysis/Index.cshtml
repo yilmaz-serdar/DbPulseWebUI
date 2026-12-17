@@ -1,0 +1,129 @@
+@model SchemaAnalysisIndexViewModel
+@{
+    ViewData["Title"] = "Şema Analizi";
+    var dmlTypes = new[] { "ALL", "SELECT", "INSERT", "UPDATE", "DELETE" };
+}
+
+<div class="page-head">
+    <div>
+        <span class="page-head__eyebrow">Oracle · v$sql Analizi</span>
+        <h1 class="page-head__title">Şema Analizi</h1>
+        <p class="page-head__desc">Bir şemanın tamamının seçtiğiniz DML tipi ve tarih aralığında 20 dakikalık periyotlarla ne kadar kullanıldığını inceleyin.</p>
+    </div>
+    <div class="live-badge"><span class="live-badge__dot"></span>20 dk periyot</div>
+</div>
+
+<section class="card-panel filter-panel">
+    <div class="panel-title">
+        <span class="panel-title__icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+        </span>
+        <div>
+            <h2>Analiz Kriterleri</h2>
+            <p>Veritabanı, şema ve DML tipini seçip tarih aralığını belirleyin (en fazla 7 gün).</p>
+        </div>
+    </div>
+
+    <form id="schemaAnalysisForm" class="row g-3 align-items-end" novalidate>
+        <div class="col-12 col-md-4 col-xl-2">
+            <label for="databaseSelect" class="form-label">Database</label>
+            <select id="databaseSelect" class="form-select">
+                <option value="">Seçiniz</option>
+                @foreach (var db in Model.Databases)
+                {
+                    <option value="@db.Key" data-name="@db.Value" selected="@(db.Key == Model.Database)">@db.Value</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 col-md-4 col-xl-2">
+            <label for="schemaSelect" class="form-label">Schema</label>
+            <select id="schemaSelect" class="form-select" disabled>
+                <option value="">Önce database seçiniz</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-4 col-xl-2">
+            <label for="dmlTypeSelect" class="form-label">DML Type</label>
+            <select id="dmlTypeSelect" class="form-select">
+                @foreach (var type in dmlTypes)
+                {
+                    <option value="@type" selected="@(string.Equals(type, Model.DmlType, StringComparison.OrdinalIgnoreCase))">@type</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <label for="startDate" class="form-label">Başlangıç Tarihi</label>
+            <input type="date" id="startDate" class="form-control" value="@Model.StartDate" />
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <label for="endDate" class="form-label">Bitiş Tarihi</label>
+            <input type="date" id="endDate" class="form-control" value="@Model.EndDate" />
+        </div>
+        <div class="col-12 col-md-4 col-xl-2 d-grid">
+            <button type="submit" id="analyzeButton" class="btn btn-brand">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="2,13 7,13 10,6 14,19 17,10 19,13 22,13" /></svg>
+                Analiz Et
+            </button>
+        </div>
+    </form>
+
+    <div id="filterAlert" class="filter-alert" role="alert" hidden></div>
+</section>
+
+<section id="resultPanel" class="card-panel result-panel" hidden>
+    <div class="result-head">
+        <div>
+            <h2 class="result-head__title">Şema Kullanım Analizi</h2>
+            <div id="resultContext" class="result-context"></div>
+        </div>
+        <span id="dmlBadge" class="dml-badge"></span>
+    </div>
+
+    <div class="chart-wrap">
+        <canvas id="usageChart" aria-label="Zamana göre işlem adedi grafiği" role="img"></canvas>
+    </div>
+
+    <div class="summary">
+        <h3 class="summary__title">Özet <span id="summaryScope"></span></h3>
+        <div class="summary-grid">
+            <div class="stat-tile">
+                <span class="stat-tile__label">Toplam İşlem</span>
+                <span class="stat-tile__value" id="sumTotal">-</span>
+                <span class="stat-tile__hint" id="sumTotalHint"></span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-tile__label">Günlük Ortalama</span>
+                <span class="stat-tile__value" id="sumDailyAvg">-</span>
+                <span class="stat-tile__hint">işlem / gün</span>
+            </div>
+            <div class="stat-tile stat-tile--peak">
+                <span class="stat-tile__label">En Yoğun Saat (ort.)</span>
+                <span class="stat-tile__value" id="sumPeakHour">-</span>
+                <span class="stat-tile__hint" id="sumPeakHourHint"></span>
+            </div>
+            <div class="stat-tile stat-tile--calm">
+                <span class="stat-tile__label">En Sakin Saat (ort.)</span>
+                <span class="stat-tile__value" id="sumLowHour">-</span>
+                <span class="stat-tile__hint" id="sumLowHourHint"></span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-tile__label">En Yoğun Gün</span>
+                <span class="stat-tile__value" id="sumPeakDay">-</span>
+                <span class="stat-tile__hint" id="sumPeakDayHint"></span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-tile__label">Anlık Zirve (20 dk)</span>
+                <span class="stat-tile__value" id="sumPeakSlot">-</span>
+                <span class="stat-tile__hint" id="sumPeakSlotHint"></span>
+            </div>
+        </div>
+
+        <div class="day-compare">
+            <span class="day-compare__label">Gün bazında dağılım</span>
+            <ul class="day-compare__list" id="dayCompareList"></ul>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.js"></script>
+}

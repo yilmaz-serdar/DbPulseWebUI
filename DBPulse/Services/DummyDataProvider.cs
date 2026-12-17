@@ -17,6 +17,9 @@ public static class DummyDataProvider
         new("345", "PHVL_PRD"),
     };
 
+    /// <summary>Şema analizi DML tipi seçenekleri (ilk eleman varsayılan).</summary>
+    public static readonly string[] DmlTypes = { "ALL", "SELECT", "INSERT", "UPDATE", "DELETE" };
+
     // Anahtar: veritabanı adı. PHVL_PRD için bilerek şema tanımlanmadı (uyarı senaryosu).
     private static readonly Dictionary<string, List<KeyValuePair<string, string>>> SchemasByDb =
         new(StringComparer.OrdinalIgnoreCase)
@@ -94,6 +97,31 @@ public static class DummyDataProvider
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Şema genelindeki (şemadaki tüm objelerin toplamı) kullanımı seçilen DML tipine göre döner.
+    /// Obje bazlı üretimle aynı eğriyi kullanır; şema toplamı olduğu için adetler daha yüksektir.
+    /// </summary>
+    public static List<DailyObjectStatsDto> GetSchemaUsageStats(string? dbName, string? schemaId, string? dmlType, DateTime startDate, DateTime endDate)
+    {
+        var stats = GetUsageStats(dbName, $"schema:{schemaId}", startDate, endDate);
+        var days = (dmlType ?? "ALL").ToUpperInvariant() switch
+        {
+            "SELECT" => stats.UsageStatsForSelect,
+            "INSERT" => stats.UsageStatsForInsert,
+            "UPDATE" => stats.UsageStatsForUpdate,
+            "DELETE" => stats.UsageStatsForDelete,
+            _ => stats.AllUsageStats
+        };
+
+        const int schemaFactor = 6;
+        foreach (var slot in days.SelectMany(d => d.HourlyObjectStats))
+        {
+            slot.Count *= schemaFactor;
+        }
+
+        return days;
     }
 
     // Gece düşük, mesai saatlerinde (10:00 ve 15:00 civarı) yüksek yük.

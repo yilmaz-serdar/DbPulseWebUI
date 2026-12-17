@@ -1,7 +1,7 @@
 # DB Pulse
 
 Oracle veritabanlarındaki `v$sql` verisini 20 dakikalık periyotlarla analiz eden uygulamanın önyüzü
-(ASP.NET Core MVC, .NET 8). Bu aşamada controller'lar dummy veri döner.
+(ASP.NET Core MVC, .NET 7). Bu aşamada controller'lar dummy veri döner.
 
 ## Çalıştırma
 
