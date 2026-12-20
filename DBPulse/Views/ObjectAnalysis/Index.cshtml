@@ -72,12 +72,18 @@
             <div id="resultContext" class="result-context"></div>
         </div>
 
-        <div class="type-switch" role="tablist" aria-label="İşlem tipi">
-            <button type="button" class="type-switch__btn is-active" data-type="ALL">ALL</button>
-            <button type="button" class="type-switch__btn" data-type="SELECT">SELECT</button>
-            <button type="button" class="type-switch__btn" data-type="INSERT">INSERT</button>
-            <button type="button" class="type-switch__btn" data-type="UPDATE">UPDATE</button>
-            <button type="button" class="type-switch__btn" data-type="DELETE">DELETE</button>
+        <div class="result-actions">
+            <div class="type-switch" role="tablist" aria-label="İşlem tipi">
+                <button type="button" class="type-switch__btn is-active" data-type="ALL">ALL</button>
+                <button type="button" class="type-switch__btn" data-type="SELECT">SELECT</button>
+                <button type="button" class="type-switch__btn" data-type="INSERT">INSERT</button>
+                <button type="button" class="type-switch__btn" data-type="UPDATE">UPDATE</button>
+                <button type="button" class="type-switch__btn" data-type="DELETE">DELETE</button>
+            </div>
+            <button type="button" id="exportExcelButton" class="btn-export" title="ALL, SELECT, INSERT ve UPDATE verilerini Excel'e aktar">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><polyline points="14,3 14,9 20,9" /><path d="M9 13l4 5M13 13l-4 5" /></svg>
+                Excel'e Aktar
+            </button>
         </div>
     </div>
 

@@ -25,6 +25,7 @@
     var $resultPanel = $('#resultPanel');
 
     var usageData = null;
+    var lastRequest = null; // Ekranda gösterilen analizin parametreleri (Excel aktarımı için)
     var activeType = 'ALL';
     var chart = null;
     var numberFormat = new Intl.NumberFormat('tr-TR');
@@ -44,6 +45,7 @@
     function hideResults() {
         $resultPanel.prop('hidden', true);
         usageData = null;
+        lastRequest = null;
     }
 
     function resetSelect($select, placeholder) {
@@ -195,6 +197,7 @@
                     return;
                 }
                 usageData = response;
+                lastRequest = $.extend({ schemaId: $schema.val() }, request);
                 renderResults(context);
             })
             .fail(function (xhr) {
@@ -208,6 +211,13 @@
         $('.type-switch__btn').removeClass('is-active');
         $(this).addClass('is-active');
         renderChart();
+    });
+
+    /* ---------- Excel'e aktarım (ALL / SELECT / INSERT / UPDATE sayfaları) ---------- */
+    $('#exportExcelButton').on('click', function () {
+        if (!lastRequest) { return; }
+        // Dosya indirme isteği; sayfa değişmez (sunucu Content-Disposition: attachment döner)
+        window.location.href = '/ObjectAnalysis/ExportUsageStats?' + $.param(lastRequest);
     });
 
     function renderResults(context) {
