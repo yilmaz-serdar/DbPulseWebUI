@@ -27,7 +27,7 @@
     <form id="schemaAnalysisForm" class="row g-3 align-items-end" novalidate>
         <div class="col-12 col-md-4 col-xl-2">
             <label for="databaseSelect" class="form-label">Database</label>
-            <select id="databaseSelect" class="form-select">
+            <select id="databaseSelect" class="form-select js-searchable">
                 <option value="">Seçiniz</option>
                 @foreach (var db in Model.Databases)
                 {
@@ -37,7 +37,7 @@
         </div>
         <div class="col-12 col-md-4 col-xl-2">
             <label for="schemaSelect" class="form-label">Schema</label>
-            <select id="schemaSelect" class="form-select" disabled>
+            <select id="schemaSelect" class="form-select js-searchable" disabled>
                 <option value="">Önce database seçiniz</option>
             </select>
         </div>

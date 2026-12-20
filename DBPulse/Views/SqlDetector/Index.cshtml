@@ -1,0 +1,195 @@
+@model SqlDetectorIndexViewModel
+@{
+    ViewData["Title"] = "SQL Dedektör";
+    var dmlTypes = new[] { "ALL", "SELECT", "INSERT", "UPDATE", "DELETE" };
+}
+
+<div class="page-head">
+    <div>
+        <span class="page-head__eyebrow">Oracle · Yeni SQL Tespiti</span>
+        <h1 class="page-head__title">SQL Dedektör</h1>
+        <p class="page-head__desc">Seçtiğiniz tarih aralığında veritabanında ilk defa çalışmış sorguları listeleyin ve detaylarını inceleyin.</p>
+    </div>
+    <div class="live-badge"><span class="live-badge__dot"></span>İlk çalışma tespiti</div>
+</div>
+
+<section class="card-panel filter-panel">
+    <div class="panel-title">
+        <span class="panel-title__icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><line x1="16" y1="16" x2="21" y2="21" /><polyline points="7.5,11 9.5,11 10.5,8.5 12,13.5 13,11 14.5,11" /></svg>
+        </span>
+        <div>
+            <h2>Tarama Kriterleri</h2>
+            <p>Database, şema ve tarih aralığı zorunludur. Object, DML Type ve SQL ID ile sonucu daraltabilirsiniz.</p>
+        </div>
+    </div>
+
+    <form id="sqlDetectorForm" class="row g-3 align-items-end" novalidate>
+        <div class="col-12 col-md-6 col-xl-3">
+            <label for="databaseSelect" class="form-label">Database</label>
+            <select id="databaseSelect" class="form-select js-searchable">
+                <option value="">Seçiniz</option>
+                @foreach (var db in Model.Databases)
+                {
+                    <option value="@db.Key" data-name="@db.Value" selected="@(db.Key == Model.Database)">@db.Value</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <label for="schemaSelect" class="form-label">Schema</label>
+            <select id="schemaSelect" class="form-select js-searchable" disabled>
+                <option value="">Önce database seçiniz</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-6 col-xl-3">
+            <label for="startDate" class="form-label">Başlangıç Tarihi</label>
+            <input type="date" id="startDate" class="form-control" value="@Model.StartDate" />
+        </div>
+        <div class="col-6 col-md-6 col-xl-3">
+            <label for="endDate" class="form-label">Bitiş Tarihi</label>
+            <input type="date" id="endDate" class="form-control" value="@Model.EndDate" />
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <label for="objectSelect" class="form-label">Object <span class="optional-tag">opsiyonel</span></label>
+            <select id="objectSelect" class="form-select js-searchable" disabled>
+                <option value="">Önce şema seçiniz</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <label for="dmlTypeSelect" class="form-label">DML Type <span class="optional-tag">opsiyonel</span></label>
+            <select id="dmlTypeSelect" class="form-select">
+                @foreach (var type in dmlTypes)
+                {
+                    <option value="@type" selected="@(string.Equals(type, Model.DmlType, StringComparison.OrdinalIgnoreCase))">@type</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <label for="sqlIdInput" class="form-label">SQL ID <span class="optional-tag">opsiyonel</span></label>
+            <input type="text" id="sqlIdInput" class="form-control mono" value="@Model.SqlId" maxlength="13" autocomplete="off" spellcheck="false" placeholder="ör. 8k2xq7m1zr4pa" />
+        </div>
+        <div class="col-12 col-md-6 col-xl-3 d-grid">
+            <button type="submit" id="scanButton" class="btn btn-brand">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><line x1="16" y1="16" x2="21" y2="21" /></svg>
+                Tara
+            </button>
+        </div>
+    </form>
+
+    <div id="filterAlert" class="filter-alert" role="alert" hidden></div>
+</section>
+
+<section id="resultPanel" class="card-panel result-panel" hidden>
+    <div class="result-head">
+        <div>
+            <h2 class="result-head__title">İlk Defa Çalışan Sorgular</h2>
+            <div id="resultContext" class="result-context"></div>
+        </div>
+        <span id="resultCount" class="count-badge"></span>
+    </div>
+
+    <div class="table-responsive-wrap">
+        <table id="resultTable" class="table table-hover align-middle pulse-table w-100">
+            <thead>
+                <tr>
+                    <th>SQL ID</th>
+                    <th>OBJECT NAME</th>
+                    <th>DML TYPE</th>
+                    <th>TARİH</th>
+                    <th class="text-end">DETAY</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</section>
+
+@* ---------- SQL detay modalı ---------- *@
+<div class="modal fade sql-modal" id="sqlDetailModal" tabindex="-1" aria-labelledby="sqlDetailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="sql-modal__head">
+                    <span class="sql-modal__eyebrow">SQL Detayı</span>
+                    <h2 class="modal-title" id="sqlDetailTitle">
+                        SQL ID <span id="modalSqlId" class="sql-id-chip mono"></span>
+                        <button type="button" id="copySqlIdButton" class="btn-ghost" title="SQL ID'yi kopyala">Kopyala</button>
+                    </h2>
+                    <div id="modalContext" class="result-context"></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs sql-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="tab-stat" data-bs-toggle="tab" data-bs-target="#pane-stat" data-tab="stat" type="button" role="tab">STAT</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-explain" data-bs-toggle="tab" data-bs-target="#pane-explain" data-tab="explain" type="button" role="tab">EXPLAIN PLAN</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-query" data-bs-toggle="tab" data-bs-target="#pane-query" data-tab="query" type="button" role="tab">QUERY</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-plan" data-bs-toggle="tab" data-bs-target="#pane-plan" data-tab="plan" type="button" role="tab">PLAN</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-machine" data-bs-toggle="tab" data-bs-target="#pane-machine" data-tab="machine" type="button" role="tab">MACHINE</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content sql-tab-content">
+                    <div class="tab-pane fade show active" id="pane-stat" role="tabpanel" aria-labelledby="tab-stat">
+                        <table id="statTable" class="table table-hover align-middle pulse-table pulse-table--compact w-100">
+                            <thead>
+                                <tr>
+                                    <th>INSTANCE</th>
+                                    <th>BEGIN TIME</th>
+                                    <th>END TIME</th>
+                                    <th>SCHEMA</th>
+                                    <th>PLAN HASH VALUE</th>
+                                    <th class="text-end">BUFFER GETS</th>
+                                    <th class="text-end">ELAPSED (SN)</th>
+                                    <th class="text-end">ROWS</th>
+                                    <th class="text-end">EXECUTIONS</th>
+                                    <th>SQL PROFILE</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="tab-pane fade" id="pane-explain" role="tabpanel" aria-labelledby="tab-explain">
+                        <div id="explainContainer"></div>
+                    </div>
+                    <div class="tab-pane fade" id="pane-query" role="tabpanel" aria-labelledby="tab-query">
+                        <div class="sql-code">
+                            <div class="sql-code__bar">
+                                <span>SQL Text</span>
+                                <button type="button" id="copySqlTextButton" class="btn-ghost">Kopyala</button>
+                            </div>
+                            <pre><code id="sqlTextCode" class="hljs language-sql"></code></pre>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="pane-plan" role="tabpanel" aria-labelledby="tab-plan">
+                        <div id="planContainer"></div>
+                    </div>
+                    <div class="tab-pane fade" id="pane-machine" role="tabpanel" aria-labelledby="tab-machine">
+                        <div id="machineContainer"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/lib/datatables/dataTables.bootstrap5.min.css" />
+    <link rel="stylesheet" href="~/lib/highlightjs/styles/github.min.css" />
+}
+
+@section Scripts {
+    <script src="~/lib/datatables/dataTables.min.js"></script>
+    <script src="~/lib/datatables/dataTables.bootstrap5.min.js"></script>
+    <script src="~/lib/sql-formatter/sql-formatter.min.js"></script>
+    <script src="~/lib/highlightjs/highlight.min.js"></script>
+}

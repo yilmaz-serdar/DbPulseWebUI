@@ -3,6 +3,7 @@
    - Ajax çağrıları sırasında kalp ritmi loading'ini gösterir
    - Oturum düşmüşse (401) Login sayfasına yönlendirir
    - Basit bildirim (toast) yardımcı fonksiyonu sağlar
+   - .js-searchable combo'larını arama yapılabilir hale getirir (Select2)
    ========================================================= */
 window.DBPulse = (function ($) {
     'use strict';
@@ -52,5 +53,32 @@ window.DBPulse = (function ($) {
         }, 4500);
     }
 
-    return { showLoader: showLoader, hideLoader: hideLoader, toast: toast };
+    /**
+     * Combo'ları Select2 ile arama yapılabilir hale getirir.
+     * Select2 alttaki <select>'i izlediği için sayfa script'lerindeki
+     * empty()/append()/prop('disabled') ve 'change' olayları aynen çalışmaya devam eder.
+     */
+    function initSearchableSelects(context) {
+        if (!$.fn.select2) { return; }
+        $(context || document).find('select.js-searchable').each(function () {
+            var $select = $(this);
+            if ($select.hasClass('select2-hidden-accessible')) { return; }
+            $select.select2({
+                theme: 'bootstrap-5',
+                language: 'tr',
+                width: '100%',
+                dropdownParent: $select.closest('.modal').length ? $select.closest('.modal') : $(document.body)
+            });
+        });
+    }
+
+    // Açılan listede arama kutusuna doğrudan odaklan
+    $(document).on('select2:open', function () {
+        var search = document.querySelector('.select2-container--open .select2-search__field');
+        if (search) { search.focus(); }
+    });
+
+    initSearchableSelects();
+
+    return { showLoader: showLoader, hideLoader: hideLoader, toast: toast, initSearchableSelects: initSearchableSelects };
 })(jQuery);

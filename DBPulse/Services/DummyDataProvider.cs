@@ -6,7 +6,7 @@ namespace DBPulse.Services;
 /// Gerçek Oracle bağlantısı yerine önyüzü beslemek için kullanılan sahte (dummy) veri kaynağı.
 /// Aynı parametrelerle her çağrıda aynı veriyi üretir.
 /// </summary>
-public static class DummyDataProvider
+public static partial class DummyDataProvider
 {
     public const int SlotMinutes = 20;
 
@@ -136,7 +136,7 @@ public static class DummyDataProvider
     private static long Scale(int baseValue, double load, Random random) =>
         (long)Math.Max(0, baseValue * load * (0.8 + random.NextDouble() * 0.4));
 
-    private static int StableHash(string text)
+    internal static int StableHash(string text)
     {
         unchecked
         {

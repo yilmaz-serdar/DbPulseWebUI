@@ -243,3 +243,24 @@ a:hover { color: var(--brand-red-dark); }
     .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .chart-wrap { height: 300px; }
 }
+
+/* ---------- Arama yapılabilen combo'lar (Select2, bootstrap-5 teması) ---------- */
+.select2-container--bootstrap-5 .select2-selection {
+    min-height: 44px; border-radius: var(--radius-md); border-color: var(--line);
+    padding: .6rem 2.25rem .6rem .85rem; font-size: 1rem;
+}
+.select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered { color: var(--ink-900); line-height: 1.5; }
+.select2-container--bootstrap-5.select2-container--focus .select2-selection,
+.select2-container--bootstrap-5.select2-container--open .select2-selection {
+    border-color: var(--brand-red); box-shadow: 0 0 0 .2rem rgba(220, 0, 5, .12);
+}
+.select2-container--bootstrap-5.select2-container--disabled .select2-selection { background-color: #F1F2F4; border-color: var(--line); }
+.select2-container--bootstrap-5.select2-container--disabled .select2-selection__rendered { color: var(--ink-500) !important; }
+.select2-container--bootstrap-5 .select2-dropdown { border-color: var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-md); overflow: hidden; }
+.select2-container--bootstrap-5 .select2-dropdown .select2-search .select2-search__field {
+    border-radius: 8px; border-color: var(--line); padding: .45rem .7rem;
+}
+.select2-container--bootstrap-5 .select2-dropdown .select2-search .select2-search__field:focus { border-color: var(--brand-red); box-shadow: 0 0 0 .2rem rgba(220, 0, 5, .12); }
+.select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option { padding: .5rem .85rem; font-size: .95rem; }
+.select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option.select2-results__option--highlighted { background-color: var(--brand-red-soft); color: var(--brand-red-dark); }
+.select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option.select2-results__option--selected { background-color: var(--brand-red); color: #fff; }
