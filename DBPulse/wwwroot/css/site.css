@@ -264,3 +264,59 @@ a:hover { color: var(--brand-red-dark); }
 .select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option { padding: .5rem .85rem; font-size: .95rem; }
 .select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option.select2-results__option--highlighted { background-color: var(--brand-red-soft); color: var(--brand-red-dark); }
 .select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option.select2-results__option--selected { background-color: var(--brand-red); color: #fff; }
+
+/* ---------- Ortak tablo / grid bileşenleri (SQL Dedektör, Yönetim Paneli) ---------- */
+.mono { font-family: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace; }
+
+.count-badge {
+    display: inline-flex; align-items: center; padding: .45rem .95rem; border-radius: 10px;
+    background: var(--brand-red); color: #fff; font-size: .82rem; font-weight: 700;
+    box-shadow: 0 4px 10px rgba(220, 0, 5, .25);
+}
+
+/* ---------- Tablo (DataTables) ---------- */
+.pulse-table { font-size: .9rem; }
+.pulse-table > thead th {
+    /* Başlıklar markup'ta büyük harf yazılır (tr dilinde 'i' -> 'İ' dönüşümünü önlemek için) */
+    font-size: .74rem; font-weight: 700; text-transform: none; letter-spacing: .05em; color: var(--ink-500);
+    background: var(--canvas); border-bottom: 1px solid var(--line) !important; white-space: nowrap;
+}
+.pulse-table > tbody td { border-color: var(--line); }
+.pulse-table--compact { font-size: .84rem; }
+.pulse-table--compact > :not(caption) > * > * { padding: .5rem .65rem; }
+
+.pulse-table td.mono-cell { font-family: "Cascadia Mono", Consolas, Menlo, monospace; }
+.pulse-table .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+div.dt-container { margin-top: .25rem; }
+div.dt-container .dt-search input { border-radius: var(--radius-md); border-color: var(--line); min-height: 38px; }
+div.dt-container .dt-search input:focus { border-color: var(--brand-red); box-shadow: 0 0 0 .2rem rgba(220, 0, 5, .12); }
+div.dt-container .dt-info { font-size: .84rem; color: var(--ink-500); }
+div.dt-container .pagination .page-link { color: var(--ink-700); border-color: var(--line); min-width: 36px; text-align: center; }
+div.dt-container .pagination .page-link:focus { box-shadow: 0 0 0 .2rem rgba(220, 0, 5, .12); }
+div.dt-container .pagination .page-item.active .page-link { background: var(--brand-red); border-color: var(--brand-red); color: #fff; }
+div.dt-container .pagination .page-item.disabled .page-link { color: var(--ink-300); }
+table.dataTable thead > tr > th.dt-orderable-asc:hover, table.dataTable thead > tr > th.dt-orderable-desc:hover { outline: none; color: var(--ink-900); }
+
+.btn-detail {
+    display: inline-flex; align-items: center; gap: .35rem; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink-700); font-size: .82rem; font-weight: 600; border-radius: 8px; padding: .3rem .7rem;
+    transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+}
+.btn-detail svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.btn-detail:hover, .btn-detail:focus-visible { border-color: var(--brand-red); color: var(--brand-red); background: var(--brand-red-soft); outline: none; }
+
+.btn-ghost {
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink-700); font-size: .76rem; font-weight: 600;
+    border-radius: 6px; padding: .2rem .6rem; vertical-align: middle;
+}
+.btn-ghost:hover { border-color: var(--brand-red); color: var(--brand-red); }
+
+.empty-state {
+    display: flex; align-items: center; gap: .7rem; padding: 1.25rem; border: 1px dashed var(--ink-300);
+    border-radius: 12px; color: var(--ink-500); font-size: .9rem; background: var(--canvas);
+}
+.empty-state__icon {
+    width: 30px; height: 30px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line);
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 700;
+}

@@ -1,0 +1,42 @@
+@using DBPulse.Models.Faq
+@model List<FaqItem>
+@{
+    ViewData["Title"] = "Sıkça Sorulan Sorular";
+    var isLoggedIn = !string.IsNullOrEmpty(Context.Session.GetString(SessionKeys.UserId));
+    if (!isLoggedIn)
+    {
+        // Giriş yapmamış kullanıcı: menü ve kullanıcı bilgisi olmadan, sade layout
+        Layout = "_AuthLayout";
+    }
+}
+
+@if (isLoggedIn)
+{
+    <partial name="_FaqList" model="Model" />
+}
+else
+{
+    <div class="guest-shell">
+        <header class="app-header">
+            <div class="container-xxl app-header__inner guest-header">
+                <a class="brand" asp-controller="Login" asp-action="Index">
+                    <span class="brand__mark">
+                        <svg viewBox="0 0 32 32" aria-hidden="true"><polyline points="2,17 9,17 12,9 16,25 20,5 23,17 30,17" /></svg>
+                    </span>
+                    <span class="brand__name">DB <strong>Pulse</strong></span>
+                </a>
+                <a class="btn btn-brand guest-header__login" asp-controller="Login" asp-action="Index">Giriş Yap</a>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <div class="container-xxl">
+                <partial name="_FaqList" model="Model" />
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <div class="container-xxl">© @DateTime.Now.Year DB Pulse · Oracle Veritabanı Analiz Platformu</div>
+        </footer>
+    </div>
+}

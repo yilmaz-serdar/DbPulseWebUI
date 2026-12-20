@@ -1,0 +1,176 @@
+@model ManagementIndexModel
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+    var statuses = new[]
+    {
+        new KeyValuePair<string, string>("Y", "Aktif"),
+        new KeyValuePair<string, string>("N", "Pasif")
+    };
+}
+
+<div class="page-head">
+    <div>
+        <span class="page-head__eyebrow">Oracle · İzlenen Veritabanları</span>
+        <h1 class="page-head__title">Yönetim Paneli</h1>
+        <p class="page-head__desc">DB Pulse tarafından izlenen veritabanlarını listeleyin, bağlantı bilgilerini güncelleyin ve yeni veritabanı ekleyin.</p>
+    </div>
+    <button type="button" id="newDatabaseButton" class="btn btn-brand">
+        <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+        Yeni Veritabanı
+    </button>
+</div>
+
+@Html.AntiForgeryToken()
+
+<section class="card-panel filter-panel">
+    <div class="panel-title">
+        <span class="panel-title__icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8" /><path d="M4.5 5.5v13c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-13" /><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8" /></svg>
+        </span>
+        <div>
+            <h2>Veritabanı Listesi</h2>
+            <p>Database ve durum seçerek izlenen veritabanlarını filtreleyebilirsiniz.</p>
+        </div>
+    </div>
+
+    <form id="managementForm" class="row g-3 align-items-end" novalidate>
+        <div class="col-12 col-md-5 col-xl-4">
+            <label for="databaseSelect" class="form-label">Database</label>
+            <select id="databaseSelect" class="form-select js-searchable">
+                <option value="" selected="@(string.IsNullOrEmpty(Model.Database))">HEPSİ</option>
+                @foreach (var db in Model.Databases)
+                {
+                    <option value="@db.Key" selected="@(db.Key == Model.Database)">@db.Value</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 col-md-4 col-xl-3">
+            <label for="statusSelect" class="form-label">Durum</label>
+            <select id="statusSelect" class="form-select">
+                <option value="" selected="@(string.IsNullOrEmpty(Model.Status))">HEPSİ</option>
+                @foreach (var status in statuses)
+                {
+                    <option value="@status.Key" selected="@(status.Key == Model.Status)">@status.Value</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 col-md-3 col-xl-2 d-grid">
+            <button type="submit" id="listButton" class="btn btn-brand">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="9" y1="6" x2="20" y2="6" /><line x1="9" y1="12" x2="20" y2="12" /><line x1="9" y1="18" x2="20" y2="18" /><circle cx="4.5" cy="6" r="1" /><circle cx="4.5" cy="12" r="1" /><circle cx="4.5" cy="18" r="1" /></svg>
+                Listele
+            </button>
+        </div>
+    </form>
+
+    <div id="filterAlert" class="filter-alert" role="alert" hidden></div>
+</section>
+
+<section id="resultPanel" class="card-panel result-panel" hidden>
+    <div class="result-head">
+        <div>
+            <h2 class="result-head__title">İzlenen Veritabanları</h2>
+            <div id="resultContext" class="result-context"></div>
+        </div>
+        <span id="resultCount" class="count-badge"></span>
+    </div>
+
+    <div class="table-responsive-wrap">
+        <table id="databaseTable" class="table table-hover align-middle pulse-table w-100">
+            <thead>
+                <tr>
+                    <th>HOST NAME</th>
+                    <th>PORT</th>
+                    <th>SERVICE NAME</th>
+                    <th>DURUM</th>
+                    <th>SON ANALİZ TARİHİ</th>
+                    <th class="text-end">DETAY</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</section>
+
+@* ---------- Detay / güncelleme ve yeni veritabanı modalı ---------- *@
+<div class="modal fade db-modal" id="databaseModal" tabindex="-1" aria-labelledby="databaseModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form id="databaseForm" novalidate>
+                <div class="modal-header">
+                    <div class="db-modal__head">
+                        <span id="databaseModalEyebrow" class="db-modal__eyebrow">Veritabanı Detayı</span>
+                        <h2 class="modal-title" id="databaseModalTitle"></h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="dbId" name="Id" />
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="dbServiceName" class="form-label">SERVICE NAME</label>
+                            <input type="text" id="dbServiceName" name="ServiceName" class="form-control mono" maxlength="128" autocomplete="off" spellcheck="false" required />
+                            <div class="invalid-feedback">Service Name zorunludur.</div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="dbIsEnabled" class="form-label">DURUM</label>
+                            <select id="dbIsEnabled" name="IsEnabled" class="form-select" required>
+                                <option value="">Seçiniz</option>
+                                @foreach (var status in statuses)
+                                {
+                                    <option value="@status.Key">@status.Value</option>
+                                }
+                            </select>
+                            <div class="invalid-feedback">Durum seçiniz.</div>
+                        </div>
+                        <div class="col-12 col-md-8">
+                            <label for="dbHostName" class="form-label">HOST NAME</label>
+                            <input type="text" id="dbHostName" name="HostName" class="form-control mono" maxlength="255" autocomplete="off" spellcheck="false" required />
+                            <div class="invalid-feedback">Host Name zorunludur.</div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label for="dbPort" class="form-label">PORT</label>
+                            <input type="number" id="dbPort" name="Port" class="form-control" min="1" max="32767" step="1" required />
+                            <div class="invalid-feedback">1 - 32767 arası bir port giriniz.</div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="dbOcpPathU" class="form-label">USER SECRET</label>
+                            <input type="text" id="dbOcpPathU" name="OcpPathU" class="form-control mono" maxlength="500" autocomplete="off" spellcheck="false" required />
+                            <div class="invalid-feedback">User Secret zorunludur.</div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="dbOcpPathP" class="form-label">PASSWORD SECRET</label>
+                            <input type="text" id="dbOcpPathP" name="OcpPathP" class="form-control mono" maxlength="500" autocomplete="off" spellcheck="false" required />
+                            <div class="invalid-feedback">Password Secret zorunludur.</div>
+                        </div>
+                        <div class="col-6">
+                            <label for="dbConnectionTimeout" class="form-label">CONNECTION TIMEOUT <span class="unit-tag">sn</span></label>
+                            <input type="number" id="dbConnectionTimeout" name="ConnectionTimeoutSec" class="form-control" min="1" max="32767" step="1" required />
+                            <div class="invalid-feedback">1 - 32767 arası bir değer giriniz.</div>
+                        </div>
+                        <div class="col-6">
+                            <label for="dbCommandTimeout" class="form-label">COMMAND TIMEOUT <span class="unit-tag">sn</span></label>
+                            <input type="number" id="dbCommandTimeout" name="CommandTimeoutSec" class="form-control" min="1" max="32767" step="1" required />
+                            <div class="invalid-feedback">1 - 32767 arası bir değer giriniz.</div>
+                        </div>
+                    </div>
+
+                    <div id="modalAlert" class="filter-alert filter-alert--error" role="alert" hidden></div>
+                </div>
+                <div class="modal-footer">
+                    <span id="modalMeta" class="db-modal__meta"></span>
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" id="saveButton" class="btn btn-brand"></button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/lib/datatables/dataTables.bootstrap5.min.css" />
+}
+
+@section Scripts {
+    <script src="~/lib/datatables/dataTables.min.js"></script>
+    <script src="~/lib/datatables/dataTables.bootstrap5.min.js"></script>
+}

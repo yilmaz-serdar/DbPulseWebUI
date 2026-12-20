@@ -41,14 +41,10 @@
 
 .login-hero__title { font-size: 2.6rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; margin-bottom: 1rem; }
 .login-hero__desc { font-size: 1.05rem; opacity: .9; margin-bottom: 1.75rem; }
-.login-hero__features { list-style: none; padding: 0; margin: 0 0 2.5rem; display: grid; gap: .65rem; }
-.login-hero__features li { display: flex; align-items: center; gap: .65rem; font-weight: 500; }
-.feature-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .2); }
-
-.login-hero__stats { display: flex; gap: 2.25rem; }
-.login-hero__stats div { display: flex; flex-direction: column; }
-.login-hero__stats strong { font-size: 1.35rem; }
-.login-hero__stats span { font-size: .8rem; opacity: .8; }
+.login-hero__features { list-style: none; padding: 0; margin: 0; display: grid; gap: .65rem; }
+.login-hero__features li { display: flex; align-items: flex-start; gap: .65rem; font-weight: 400; line-height: 1.45; }
+.login-hero__features li strong { font-weight: 600; }
+.feature-dot { flex: 0 0 8px; margin-top: .5rem; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .2); }
 
 /* ---------- Sağ form alanı ---------- */
 .login-panel { display: flex; align-items: center; justify-content: center; padding: 3rem 1.5rem; background: var(--canvas); }
@@ -86,6 +82,6 @@
     .login-shell { grid-template-columns: 1fr; }
     .login-hero { padding: 2.5rem 1.75rem; }
     .login-hero__title { font-size: 2rem; }
-    .login-hero__stats, .login-hero__ecg { display: none; }
+    .login-hero__ecg { display: none; }
     .login-brand { margin-bottom: 1.5rem; }
 }

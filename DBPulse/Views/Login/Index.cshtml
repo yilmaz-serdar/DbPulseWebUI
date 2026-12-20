@@ -19,21 +19,15 @@
 
             <h1 class="login-hero__title">Veritabanlarınızın<br />nabzını tutun.</h1>
             <p class="login-hero__desc">
-                Oracle veritabanlarındaki sorguları 20 dakikalık periyotlarla izleyin;
-                obje ve şema kullanımını SELECT, INSERT, UPDATE, DELETE kırılımında analiz edin.
+                Oracle veritabanlarındaki sorgu aktivitesini tek ekrandan izleyin;
+                obje ve şema kullanımını analiz edin, ilk kez çalışan SQL'leri yakalayın.
             </p>
 
             <ul class="login-hero__features">
-                <li><span class="feature-dot"></span>Obje bazlı kullanım yoğunluğu</li>
-                <li><span class="feature-dot"></span>İşlem tipi kırılımı ve zaman analizi</li>
-                <li><span class="feature-dot"></span>Şema kullanım istatistikleri</li>
+                <li><span class="feature-dot"></span><span><strong>Obje Analizi:</strong> SELECT, INSERT, UPDATE kırılımında obje kullanım yoğunluğu</span></li>
+                <li><span class="feature-dot"></span><span><strong>Şema Analizi:</strong> şema bazında kullanım istatistikleri</span></li>
+                <li><span class="feature-dot"></span><span><strong>SQL Dedektör:</strong> ilk kez görülen SQL'ler, performans istatistikleri ve explain plan</span></li>
             </ul>
-
-            <div class="login-hero__stats">
-                <div><strong>20 dk</strong><span>Örnekleme periyodu</span></div>
-                <div><strong>v$sql</strong><span>Veri kaynağı</span></div>
-                <div><strong>7 gün</strong><span>Analiz penceresi</span></div>
-            </div>
         </div>
     </section>
 
@@ -69,7 +63,7 @@
             </form>
 
             <div class="login-card__links">
-                <a href="/" id="faqLink">Sıkça Sorulan Sorular</a>
+                <a asp-controller="Faq" asp-action="Index" id="faqLink">Sıkça Sorulan Sorular</a>
                 <span class="dot-sep" aria-hidden="true"></span>
                 <a href="mailto:xxx@firma.com?subject=DB%20Pulse%20-%20Destek">İletişim</a>
             </div>

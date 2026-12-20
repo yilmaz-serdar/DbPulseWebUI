@@ -9,6 +9,9 @@ public class LoginController : Controller
     // Dummy doğrulama: bu sicil her zaman "hatalı şifre" döner (hata senaryosunu denemek için).
     private const string DummyInvalidUserId = "0000";
 
+    // Dummy yetki: yalnızca bu siciller yönetici (IsManager = true) olarak döner.
+    private static readonly HashSet<string> DummyManagerUserIds = new() { "1001", "1002", "9999" };
+
     [HttpGet]
     public IActionResult Index()
     {
@@ -50,12 +53,14 @@ public class LoginController : Controller
             ReturnCode = 0,
             ReturnMessage = "Giriş başarılı.",
             UserName = "Serdar",
-            UserSurname = "Yılmaz"
+            UserSurname = "Yılmaz",
+            IsManager = DummyManagerUserIds.Contains(userId)
         };
 
         HttpContext.Session.SetString(SessionKeys.UserId, userId);
         HttpContext.Session.SetString(SessionKeys.UserName, response.UserName);
         HttpContext.Session.SetString(SessionKeys.UserSurname, response.UserSurname);
+        HttpContext.Session.SetString(SessionKeys.IsManager, response.IsManager ? bool.TrueString : bool.FalseString);
 
         return Json(response);
     }

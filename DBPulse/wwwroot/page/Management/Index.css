@@ -1,0 +1,39 @@
+/* Management/Index sayfasına özel stiller
+   (filtre/sonuç paneli ve tablo ortak stilleri site.css içindedir) */
+.page-head .btn-brand { white-space: nowrap; flex-shrink: 0; }
+
+.status-tag {
+    display: inline-flex; align-items: center; gap: .4rem; padding: .18rem .6rem; border-radius: 999px;
+    font-size: .76rem; font-weight: 700; letter-spacing: .03em; border: 1px solid transparent;
+}
+.status-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status-tag--on { background: #E6F5F1; color: #0F7A63; border-color: #C3E6DC; }
+.status-tag--off { background: var(--canvas); color: var(--ink-500); border-color: var(--line); }
+
+.never-analyzed { color: var(--ink-500); font-style: italic; font-size: .85rem; }
+.host-cell { font-family: "Cascadia Mono", Consolas, Menlo, monospace; font-size: .86rem; white-space: nowrap; }
+
+/* ---------- Detay / yeni veritabanı modalı ---------- */
+.db-modal .modal-content { border: 0; border-radius: var(--radius-lg); overflow: hidden; }
+.db-modal .modal-header { align-items: flex-start; padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--line); border-top: 3px solid var(--brand-red); }
+.db-modal__head { display: flex; flex-direction: column; gap: .35rem; }
+.db-modal__eyebrow { color: var(--brand-red); font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.db-modal .modal-title { font-size: 1.2rem; font-weight: 700; margin: 0; }
+.db-modal .modal-body { padding: 1.25rem 1.5rem 1.5rem; }
+.db-modal .modal-footer { padding: .9rem 1.5rem; border-top: 1px solid var(--line); background: var(--canvas); }
+.db-modal__meta { margin-right: auto; font-size: .8rem; color: var(--ink-500); }
+.db-modal .form-control[readonly] { background-color: #F1F2F4; color: var(--ink-500); cursor: not-allowed; }
+.db-modal .form-control.is-invalid, .db-modal .form-select.is-invalid { border-color: var(--brand-red); }
+.db-modal .invalid-feedback { color: var(--brand-red-dark); font-size: .8rem; }
+.unit-tag { font-size: .68rem; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--ink-500); margin-left: .25rem; }
+.lock-tag { font-size: .68rem; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--ink-500); margin-left: .35rem; }
+
+.btn-soft {
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink-700); font-weight: 600;
+    border-radius: var(--radius-md); padding: .6rem 1.2rem;
+}
+.btn-soft:hover, .btn-soft:focus-visible { border-color: var(--ink-300); color: var(--ink-900); background: var(--surface); }
+
+@media (max-width: 767.98px) {
+    .page-head { flex-direction: column; align-items: stretch; }
+}

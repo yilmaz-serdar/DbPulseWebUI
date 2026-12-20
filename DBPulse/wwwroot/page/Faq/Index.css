@@ -1,0 +1,21 @@
+/* Faq/Index sayfasına özel stiller */
+.faq-panel { padding: 1.4rem 1.6rem 1.6rem; margin-bottom: 1.25rem; }
+.faq-panel__title {
+    font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--brand-red); margin: 0 0 .9rem;
+}
+.faq-accordion .accordion-item { border-color: var(--line); }
+.faq-accordion .accordion-item:first-of-type { border-top-left-radius: 10px; border-top-right-radius: 10px; }
+.faq-accordion .accordion-item:last-of-type { border-bottom-left-radius: 10px; border-bottom-right-radius: 10px; }
+.faq-accordion .accordion-button { font-weight: 600; font-size: .95rem; color: var(--ink-900); padding: 1rem 1.15rem; }
+.faq-accordion .accordion-button:not(.collapsed) { color: var(--brand-red); background: var(--brand-red-soft); box-shadow: inset 0 -1px 0 var(--line); }
+.faq-accordion .accordion-button:focus { border-color: var(--brand-red); box-shadow: 0 0 0 .2rem rgba(220, 0, 5, .15); }
+.faq-accordion .accordion-button:not(.collapsed)::after {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23DC0005'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e");
+}
+.faq-accordion .accordion-body { color: var(--ink-700); font-size: .9rem; line-height: 1.6; }
+
+/* ---------- Giriş yapmamış kullanıcı görünümü (_AuthLayout) ---------- */
+.guest-shell { display: flex; flex-direction: column; min-height: 100vh; background: var(--canvas); }
+.guest-header { justify-content: space-between; }
+.guest-header__login { padding: .45rem 1.1rem; font-size: .9rem; }

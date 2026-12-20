@@ -1,0 +1,38 @@
+@using DBPulse.Models.Faq
+@model List<FaqItem>
+@{
+    var index = 0;
+}
+
+<div class="page-head">
+    <div>
+        <span class="page-head__eyebrow">Yardım</span>
+        <h1 class="page-head__title">Sıkça Sorulan Sorular</h1>
+        <p class="page-head__desc">DB Pulse sayfalarının kullanımıyla ilgili en çok merak edilen soruların cevaplarını burada bulabilirsiniz.</p>
+    </div>
+    <div class="live-badge">@Model.Count soru</div>
+</div>
+
+@foreach (var group in Model.GroupBy(x => x.Category))
+{
+    <section class="card-panel faq-panel">
+        <h2 class="faq-panel__title">@group.Key</h2>
+        <div class="accordion faq-accordion">
+            @foreach (var item in group)
+            {
+                var id = $"faq{index++}";
+                <div class="accordion-item">
+                    <h3 class="accordion-header" id="@(id)Head">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#@(id)Body" aria-expanded="false" aria-controls="@(id)Body">
+                            @item.Question
+                        </button>
+                    </h3>
+                    <div id="@(id)Body" class="accordion-collapse collapse" aria-labelledby="@(id)Head">
+                        <div class="accordion-body">@item.Answer</div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}

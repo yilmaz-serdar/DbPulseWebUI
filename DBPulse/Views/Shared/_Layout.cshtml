@@ -4,6 +4,7 @@
     var userId = Context.Session.GetString(SessionKeys.UserId);
     var initials = $"{userName?.FirstOrDefault()}{userSurname?.FirstOrDefault()}";
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var isManager = ManagerAuthorizeAttribute.IsManager(Context);
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -36,6 +37,13 @@
                    asp-controller="SchemaAnalysis" asp-action="Index">Şema Analizi</a>
                 <a class="app-nav__link @(currentController == "SqlDetector" ? "is-active" : "")"
                    asp-controller="SqlDetector" asp-action="Index">SQL Dedektör</a>
+                <a class="app-nav__link @(currentController == "Faq" ? "is-active" : "")"
+                   asp-controller="Faq" asp-action="Index" title="Sıkça Sorulan Sorular">SSS</a>
+                @if (isManager)
+                {
+                    <a class="app-nav__link @(currentController == "Management" ? "is-active" : "")"
+                       asp-controller="Management" asp-action="Index">Yönetim Paneli</a>
+                }
             </nav>
 
             <div class="user-chip">
