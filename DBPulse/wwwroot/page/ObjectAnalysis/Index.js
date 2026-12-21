@@ -5,7 +5,7 @@
     var MAX_RANGE_DAYS = 7;
     var UNEXPECTED_ERROR = 'Beklenmedik bir hata oluştu. Lütfen daha sonra tekrar deneyin.';
 
-    // Her gün için ayrı renk (ilk renk Akbank kırmızısı)
+    // Her gün için ayrı renk (ilk renk Pulse kırmızısı)
     var DAY_COLORS = ['#DC0005', '#1F5FBF', '#E0A100', '#14967A', '#7B4BC4', '#E8730C', '#2B9FD9', '#5A6270'];
     var TYPE_COLORS = { SELECT: '#1F5FBF', INSERT: '#14967A', UPDATE: '#E0A100', DELETE: '#DC0005' };
     var TYPE_KEYS = {

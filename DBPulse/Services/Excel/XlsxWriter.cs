@@ -132,7 +132,7 @@ public static class XlsxWriter
         return sb.Append("</Relationships>").ToString();
     }
 
-    // 0: varsayılan, 1: başlık (kalın beyaz yazı, Akbank kırmızısı zemin), 2: tarih, 3: saat, 4: tam sayı, 5: ondalık
+    // 0: varsayılan, 1: başlık (kalın beyaz yazı, Pulse kırmızısı zemin), 2: tarih, 3: saat, 4: tam sayı, 5: ondalık
     private const string StylesXml =
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
         "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">" +

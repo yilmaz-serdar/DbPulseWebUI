@@ -3,7 +3,7 @@
    Sayfaya özel stiller wwwroot/page/{Controller}/{Action}.css içindedir.
    ========================================================= */
 :root {
-    --brand-red: #DC0005;          /* Akbank kırmızısı */
+    --brand-red: #DC0005;          /* Pulse kırmızısı */
     --brand-red-dark: #B00004;
     --brand-red-soft: #FDECEC;
     --ink-900: #1F2328;
