@@ -25,7 +25,7 @@
     var $resultPanel = $('#resultPanel');
 
     var usageData = null;
-    var lastRequest = null; // Ekranda gösterilen analizin parametreleri (Excel aktarımı için)
+    var lastExport = null; // Ekranda gösterilen analizin parametreleri (Excel aktarımı için)
     var activeType = 'ALL';
     var chart = null;
     var numberFormat = new Intl.NumberFormat('tr-TR');
@@ -45,7 +45,7 @@
     function hideResults() {
         $resultPanel.prop('hidden', true);
         usageData = null;
-        lastRequest = null;
+        lastExport = null;
     }
 
     function resetSelect($select, placeholder) {
@@ -197,7 +197,7 @@
                     return;
                 }
                 usageData = response;
-                lastRequest = $.extend({ schemaId: $schema.val() }, request);
+                lastExport = { request: request, context: context };
                 renderResults(context);
             })
             .fail(function (xhr) {
@@ -213,11 +213,66 @@
         renderChart();
     });
 
-    /* ---------- Excel'e aktarım (ALL / SELECT / INSERT / UPDATE sayfaları) ---------- */
+    /* ---------- Excel'e aktarım (xlsx.js / SheetJS, tamamen önyüzde) ---------- */
+    var EXPORT_TYPES = ['ALL', 'SELECT', 'INSERT', 'UPDATE'];
+    var EXPORT_HEADERS = ['TARİH', 'SAAT', 'ADET'];
+    var EXCEL_EPOCH_UTC = Date.UTC(1899, 11, 30);
+
+    /** "dd.MM.yyyy" -> Excel tarih seri numarası (saat dilimi etkisi olmaması için UTC ile hesaplanır). */
+    function toExcelDate(text) {
+        var p = (text || '').split('.');
+        if (p.length !== 3) { return null; }
+        return (Date.UTC(Number(p[2]), Number(p[1]) - 1, Number(p[0])) - EXCEL_EPOCH_UTC) / 86400000;
+    }
+
+    /** "HH.mm" -> gün kesri (Excel saat değeri). */
+    function toExcelTime(text) {
+        var p = (text || '').split(/[.:]/);
+        if (p.length < 2) { return null; }
+        return (Number(p[0]) * 60 + Number(p[1])) / 1440;
+    }
+
+    function buildUsageSheet(days) {
+        var rows = [EXPORT_HEADERS];
+        days.forEach(function (day) {
+            var date = toExcelDate(day.date);
+            day.hourlyObjectStats.forEach(function (s) {
+                var time = toExcelTime(s.time);
+                rows.push([
+                    date === null ? { t: 's', v: day.date } : { t: 'n', v: date, z: 'dd.mm.yyyy' },
+                    time === null ? { t: 's', v: s.time } : { t: 'n', v: time, z: 'hh:mm' },
+                    { t: 'n', v: s.count, z: '#,##0' }
+                ]);
+            });
+        });
+
+        var sheet = XLSX.utils.aoa_to_sheet(rows);
+        sheet['!cols'] = [{ wch: 12 }, { wch: 8 }, { wch: 12 }];
+        sheet['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length - 1, c: EXPORT_HEADERS.length - 1 } }) };
+        return sheet;
+    }
+
+    function safeFilePart(text) {
+        return String(text || '').replace(/[\\/:*?"<>|\s]+/g, '_');
+    }
+
     $('#exportExcelButton').on('click', function () {
-        if (!lastRequest) { return; }
-        // Dosya indirme isteği; sayfa değişmez (sunucu Content-Disposition: attachment döner)
-        window.location.href = '/ObjectAnalysis/ExportUsageStats?' + $.param(lastRequest);
+        if (!usageData || !lastExport) { return; }
+        if (typeof XLSX === 'undefined') {
+            showAlert('Excel kütüphanesi yüklenemedi. Sayfayı yenileyip tekrar deneyin.', 'error');
+            return;
+        }
+
+        var workbook = XLSX.utils.book_new();
+        EXPORT_TYPES.forEach(function (type) {
+            XLSX.utils.book_append_sheet(workbook, buildUsageSheet(usageData[TYPE_KEYS[type]] || []), type);
+        });
+
+        var req = lastExport.request;
+        var fileName = ['KullanimAnalizi', safeFilePart(lastExport.context.db), safeFilePart(lastExport.context.object),
+            req.startDate.replace(/-/g, '') + '-' + req.endDate.replace(/-/g, '')].join('_') + '.xlsx';
+
+        XLSX.writeFile(workbook, fileName, { compression: true });
     });
 
     function renderResults(context) {
