@@ -1,0 +1,27 @@
+WITH used_sql AS (
+    -- Aralýkta en az bir kaydý olan SQL_ID'ler
+    SELECT DISTINCT st.SQL_ID
+    FROM   DBCORE_DEV_OBJECT_STAT st
+    WHERE  st.START_TIME <  :end_date + 1   -- bitiþ günü dahil
+    AND    st.END_TIME   >= :start_date
+),
+object_usage AS (
+    -- Her obje için tek satýr: 1 = kullanýlmýþ, 0 = kullanýlmamýþ
+    SELECT o.SCHEMA_ID,
+           o.OBJECT_NAME,
+           MAX(CASE WHEN u.SQL_ID IS NOT NULL THEN 1 ELSE 0 END) AS IS_USED
+    FROM   DBCORE_DEV_OBJECT o
+    LEFT JOIN used_sql u ON u.SQL_ID = o.SQL_ID
+    GROUP BY o.SCHEMA_ID, o.OBJECT_NAME
+)
+SELECT s.SCHEMA_NAME,
+       COUNT(*)              AS TOTAL_OBJECT_COUNT,
+       SUM(1 - ou.IS_USED)   AS UNUSED_OBJECT_COUNT
+FROM   object_usage ou
+JOIN   DBCORE_DEV_SCHEMA s ON s.ID = ou.SCHEMA_ID
+WHERE  s.IS_ENABLED = 1      -- kolon tipine göre 'Y' / '1' olabilir
+GROUP BY s.ID, s.SCHEMA_NAME
+HAVING SUM(1 - ou.IS_USED) > 0
+ORDER BY UNUSED_OBJECT_COUNT DESC;
+
+
