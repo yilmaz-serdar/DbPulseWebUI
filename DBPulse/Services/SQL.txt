@@ -25,3 +25,56 @@ HAVING SUM(1 - ou.IS_USED) > 0
 ORDER BY UNUSED_OBJECT_COUNT DESC;
 
 
+WITH used_sql AS (
+    SELECT DISTINCT st.SQL_ID
+    FROM   DBCORE_DEV_OBJECT_STAT st
+    WHERE  st.START_TIME <  :end_date + 1
+    AND    st.END_TIME   >= :start_date
+)
+SELECT o.OBJECT_NAME
+FROM   DBCORE_DEV_OBJECT o
+LEFT JOIN used_sql u ON u.SQL_ID = o.SQL_ID
+WHERE  o.SCHEMA_ID = :schema_id
+GROUP BY o.OBJECT_NAME
+HAVING COUNT(u.SQL_ID) = 0
+ORDER BY o.OBJECT_NAME;
+
+
+WITH target AS (
+    SELECT /*+ MATERIALIZE */ jt.object_name
+    FROM   JSON_TABLE(:object_names, '$[*]'
+             COLUMNS (object_name VARCHAR2(128) PATH '$')) jt
+),
+seg_map AS (
+    -- Tablonun kendisi
+    SELECT t.object_name,
+           :schema_name  AS segment_owner,
+           t.object_name AS segment_name,
+           'TABLE'       AS kind
+    FROM   target t
+    UNION ALL
+    -- Index'leri (LOB index'leri dahil)
+    SELECT t.object_name, i.owner, i.index_name, 'INDEX'
+    FROM   target t
+    JOIN   dba_indexes i ON i.table_owner = :schema_name
+                        AND i.table_name  = t.object_name
+    UNION ALL
+    -- LOB'larý
+    SELECT t.object_name, l.owner, l.segment_name, 'LOB'
+    FROM   target t
+    JOIN   dba_lobs l ON l.owner      = :schema_name
+                     AND l.table_name = t.object_name
+)
+SELECT m.object_name,
+       ROUND(SUM(s.bytes) / 1024 / 1024, 2) AS size_mb
+FROM   seg_map m
+JOIN   dba_segments s
+       ON  s.owner        = m.segment_owner
+       AND s.segment_name = m.segment_name
+       AND (   (m.kind = 'TABLE' AND s.segment_type LIKE 'TABLE%')
+            OR (m.kind = 'INDEX' AND (s.segment_type LIKE 'INDEX%'
+                                      OR s.segment_type = 'LOBINDEX'))
+            OR (m.kind = 'LOB'   AND (s.segment_type = 'LOBSEGMENT'
+                                      OR s.segment_type LIKE 'LOB %')))
+GROUP BY m.object_name
+ORDER BY size_mb DESC;
